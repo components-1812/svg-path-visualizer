@@ -1,0 +1,24 @@
+:host {
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+
+    
+}
+:host svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    .grid {
+        line.grid-line {
+            stroke: gray;
+            stroke-width: 1;
+        }
+    }
+    .point {
+        r: 5;
+        stroke: none;
+        fill: red;
+    }
+}
