@@ -1,5 +1,5 @@
-import { ComponentStyles, ComponentStyleSheets } from "./StyleSystem.js";
-
+import PathCommandParser from "./PathCommandParser.js";
+import { ComponentStyleSheets } from "./StyleSystem.js";
 
 export class SVGBezierCurveBase extends HTMLElement {
 
@@ -10,7 +10,10 @@ export class SVGBezierCurveBase extends HTMLElement {
         width: 100,
         height: 100,
         grid: true,
-        gridSize: 10,
+        gridSize: 20,
+        snap: true,
+        snapDistance: 4,
+        curve: 'M10 90 C 10 10, 90 90, 90 10'
     };
     
     
@@ -41,6 +44,27 @@ export class SVGBezierCurveBase extends HTMLElement {
             console.warn(`Custom element with tag name "${tagName}" is already defined.`);
         }
     };
+
+
+    static getPoints(curve){
+        
+        const [M, C] = PathCommandParser.parse(curve);
+
+        if(!M || !C) throw new Error('Invalid curve format: "start" point or "control" points are missing or duplicated.');
+
+        if(M.command !== 'M') throw new Error('Invalid curve format: "start" point is not "M".');
+        if(C.command !== 'C') throw new Error('Invalid curve format: "end" point or "control" points are not "C".');
+        
+        if(M.points.length !== 1) throw new Error('Invalid curve format: "start" point has other than one point.');
+        if(C.points.length !== 3) throw new Error('Invalid curve format: "end" point or "control" points have other than three points.');
+
+        return {
+            start: M.points[0],
+            startControl: C.points[0],
+            endControl: C.points[1],
+            end: C.points[2]
+        }
+    }
 
 
     //MARK: set / get string
@@ -219,6 +243,39 @@ export class SVGBezierCurveBase extends HTMLElement {
     get gridSize(){
         return this._getNumberAttribute('grid-size', this.constructor.defaults.gridSize);
     }
+
+    //MARK: snap
+    set snap(value){
+        this._setBooleanAttribute('snap', value);
+    }
+    get snap(){
+        return this._getBooleanAttribute('snap', this.constructor.defaults.snap);
+    }
+
+    //MARK: snapDistance
+    set snapDistance(value){
+        this._setNumberAttribute('snap-distance', value, {
+            validate: (value) => value > 0,
+            message: 'Snap distance must be a positive number.',
+        });
+    }
+    get snapDistance(){
+        return this._getNumberAttribute('snap-distance', this.constructor.defaults.snapDistance);
+    }
+
+
+    //MARK: curve
+    set curve(value){
+        this._setStringAttribute('curve', value);
+    }
+    get curve(){
+        return this._getStringAttribute('curve', this.constructor.defaults.curve);
+    }
+
+    
 }
 
 export default SVGBezierCurveBase;
+
+
+

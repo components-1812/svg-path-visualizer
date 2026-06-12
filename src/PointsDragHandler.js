@@ -1,6 +1,6 @@
 
 
-export class CircleDragHandler {
+export class PointsDragHandler {
 
     static defaults = {
         enabled: true,
@@ -19,7 +19,7 @@ export class CircleDragHandler {
 
     constructor(svg, options = {}){
 
-        const config = Object.assign({}, CircleDragHandler.defaults, options);
+        const config = Object.assign({}, PointsDragHandler.defaults, options);
  
         this.#svg = svg;
         this.#viewBox = svg.viewBox.baseVal;
@@ -65,7 +65,7 @@ export class CircleDragHandler {
 
     _startDrag(e){
 
-        if(this.#enabled && e.target.matches('circle.draggable')) {
+        if(this.#enabled && e.target.matches('circle.point.draggable')) {
 
             e.preventDefault();
                 
@@ -96,19 +96,22 @@ export class CircleDragHandler {
                 const gx = Math.round(cx / this.gridSize) * this.gridSize;
                 const gy = Math.round(cy / this.gridSize) * this.gridSize;
 
-                const dx = cx - gx;
-                const dy = cy - gy;
-
-                const distance = Math.hypot(dx, dy);
-
-                if (distance <= this.snapDistance) {
-                    cx = gx;
-                    cy = gy;
-                }
+                if (Math.abs(cx - gx) <= this.snapDistance) cx = gx;
+                if (Math.abs(cy - gy) <= this.snapDistance) cy = gy;
             }
 
             this.#currentCircle.setAttribute('cx', cx);
             this.#currentCircle.setAttribute('cy', cy);
+
+            this.#svg.dispatchEvent(new CustomEvent('dragging-point', {
+                bubbles: true,
+                composed: true,
+                detail: {
+                    point: this.#currentCircle,
+                    x: cx,
+                    y: cy,
+                }
+            }));
         }
     }
     _endDrag(e){
@@ -137,3 +140,5 @@ export class CircleDragHandler {
         };
     }
 }
+
+export default PointsDragHandler;
