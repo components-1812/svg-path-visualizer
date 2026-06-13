@@ -47,7 +47,7 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
         if(!svg) return; 
         
 
-        this.#curvePoints = this.constructor.getPoints(this.curve);
+        this.#curvePoints = this.constructor.getPoints(this.d);
 
         if(this.#curvePoints){
 
@@ -119,7 +119,7 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
         if(this.grid) this._renderGrid(svg, { size: this.gridSize });
 
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', this.curve);
+        path.setAttribute('d', this.d);
         path.setAttribute('class', 'curve');
 
         svg.append(path);
