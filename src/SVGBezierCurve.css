@@ -15,7 +15,7 @@
         stroke-width: 2;
         fill: none;
     }
-    .guide-line {
+    line.guide {
         stroke: #036437;
         stroke-width: 1;
         stroke-dasharray: 4 4;
@@ -29,9 +29,29 @@
     .point {
         r: 5;
         stroke: none;
-        fill: red;
+        fill: white;
+
+        &.anchor-point {
+            fill: #5e5e5e;
+        }
+        &.start-point {
+            fill: #17ff00;
+        }
+        &.end-point {
+            fill: #ff0000;
+        }
+        &.control-point {
+            fill: #ffcc00;
+        }
+
+        &.draggable {
+            cursor: grab;
+        }
+        &.draggable:active {
+            cursor: grabbing;
+        }
+
     }
-    .point.control {
-        fill:#555;
-    }
+
+    
 }

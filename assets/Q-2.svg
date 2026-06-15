@@ -1,0 +1,30 @@
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <!-- 
+      Punto inicial: M 10 100
+      Curva Q Doble (8 parámetros):
+      Q [55 10] [100 100] [145 190] [190 100]
+    -->
+    <path 
+        d="M 10 100 Q 55 10, 100 100, 145 190, 190 100"
+        fill="none"
+        stroke="blue"
+        stroke-width="4"
+    />
+
+    <!-- Guías para la primera curva -->
+    <line x1="10" y1="100" x2="55" y2="10" stroke="currentColor" stroke-dasharray="4" />
+    <line x1="100" y1="100" x2="55" y2="10" stroke="currentColor" stroke-dasharray="4" />
+
+    <!-- Guías para la segunda curva -->
+    <line x1="100" y1="100" x2="145" y2="190" stroke="currentColor" stroke-dasharray="4" />
+    <line x1="190" y1="100" x2="145" y2="190" stroke="currentColor" stroke-dasharray="4" />
+
+    <!-- Puntos de control (Amarillos) -->
+    <circle cx="55" cy="10" r="5" fill="yellow" />
+    <circle cx="145" cy="190" r="5" fill="yellow" />
+
+    <!-- Puntos de anclaje (Rojos): Inicio, Intermedio y Fin -->
+    <circle cx="10" cy="100" r="5" fill="red" />
+    <circle cx="100" cy="100" r="5" fill="red" />
+    <circle cx="190" cy="100" r="5" fill="red" />
+</svg>

@@ -1,0 +1,26 @@
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <!-- 
+      Punto inicial: M 10 190
+      Punto de control: 10 10
+      Punto final: 190 10
+    -->
+    <path 
+        d="M 10 190 Q 10 10, 190 10"
+        fill="none"
+        stroke="blue"
+        stroke-width="4"
+    />
+
+    <!-- Guías visuales hacia el punto de control único -->
+    <!-- Línea desde el inicio (10, 190) al control (10, 10) -->
+    <line x1="10" y1="190" x2="10" y2="10" stroke="currentColor" stroke-dasharray="4" />
+    <!-- Línea desde el fin (190, 10) al control (10, 10) -->
+    <line x1="190" y1="10" x2="10" y2="10" stroke="currentColor" stroke-dasharray="4" />
+
+    <!-- Punto de control único (Amarillo) -->
+    <circle cx="10" cy="10" r="5" fill="yellow" />
+
+    <!-- Puntos de anclaje (Rojos): Inicio y Fin -->
+    <circle cx="10" cy="190" r="5" fill="red" />
+    <circle cx="190" cy="10" r="5" fill="red" />
+</svg>

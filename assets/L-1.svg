@@ -1,0 +1,8 @@
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <!-- M [Inicio] L [Fin (2 params)] -->
+    <path d="M 10 100 L 190 100" fill="none" stroke="blue" stroke-width="4" />
+
+    <!-- Puntos de anclaje (Rojos) -->
+    <circle cx="10" cy="100" r="5" fill="red" />
+    <circle cx="190" cy="100" r="5" fill="red" />
+</svg>

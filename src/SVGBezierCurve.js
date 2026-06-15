@@ -1,12 +1,13 @@
 
-import { PointsDragHandler } from "./PointsDragHandler.js";
 import { ComponentStyles } from "./StyleSystem.js";
 import SVGBezierCurveBase from "./SVGBezierCurveBase.js";
+import { DragHandler } from "./utils/DragHandler.js";
+import getShapesFromPathData from "./utils/Shapes/index.js";
 
 export class SVGBezierCurve extends SVGBezierCurveBase {
 
-    #pointsDragHandler = null;
-    #curvePoints = null;
+    #dragHandler = null;
+    #svg = null;
 
     //MARK: constructor
     constructor(){
@@ -24,107 +25,62 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
       
         console.log('SVGBezierCurve connected');
 
-        this.render();    
+        const {svg, dragHandler} = this.renderSVG();
+        this.#svg = svg;
+        this.#dragHandler = dragHandler;
 
-        this.addEventListener('dragging-point', (e) => {
+        const { shapes, element } = this._renderShapes(this.getAttribute('d'));
 
-            const { point, x, y } = e.detail;
+        this.#svg.append(element);
+        this.shapes = shapes;
 
-            const key = point.dataset.key;
+        this.addEventListener('dragging-element', (e) => {
 
-            this.#curvePoints[key] = { x, y };
+            const { element, x, y } = e.detail;
 
-            this._updatePath();
+            const id = element.dataset.shapeId;
+            const shape = this.shapes.get(id);
+
+            const index = Number(element.dataset.pointIndex);
+
+            shape.updatePoint({ index, x, y });
         });
+
+        this.shadowRoot.append(this.#svg);
+
+        this.setAttribute('ready', '');
+        this.dispatchEvent(new CustomEvent('ready', { bubbles: true, composed: true }));
     }
     disconnectedCallback() {
-        this.#pointsDragHandler?.dispose();
+        this.#dragHandler?.dispose();
     }
 
-    render(){
-        const svg = this._renderSVG();
+    renderSVG(params = {}){
 
-        if(!svg) return; 
-        
+        const { 
+            width = this.width,
+            height = this.height,
+            grid = this.grid,
+            gridSize = this.gridSize,
+            snap = this.snap,
+            snapDistance = this.snapDistance 
+        } = params;
 
-        this.#curvePoints = this.constructor.getPoints(this.d);
-
-        if(this.#curvePoints){
-
-            const { start, end, startControl, endControl } = this.#curvePoints;
-
-            svg.append(
-                this._renderGuideLine({
-                    x1: start.x,
-                    y1: start.y,
-                    x2: startControl.x,
-                    y2: startControl.y,
-                    className: 'start-control',
-                }),
-                this._renderGuideLine({
-                    x1: end.x,
-                    y1: end.y,
-                    x2: endControl.x,
-                    y2: endControl.y,
-                    className: 'end-control',
-                }),
-                this._renderPoint({
-                    x: start.x,
-                    y: start.y,
-                    className: 'start draggable',
-                    dataset: { key: 'start' }
-                }),
-                this._renderPoint({
-                    x: end.x,
-                    y: end.y,
-                    className: 'end draggable',
-                    dataset: { key: 'end' }
-                }),
-                this._renderPoint({
-                    x: startControl.x,
-                    y: startControl.y,
-                    className: 'start-control control draggable',
-                    dataset: { key: 'startControl' }
-                }),
-                this._renderPoint({
-                    x: endControl.x,
-                    y: endControl.y,
-                    className: 'end-control control draggable',
-                    dataset: { key: 'endControl' }
-                })
-            );
-
-            this.#pointsDragHandler = new PointsDragHandler(svg, {
-                gridSize: this.gridSize,
-                snap: this.snap,
-                snapDistance: this.snapDistance,
-            })
-    
-            this.#pointsDragHandler.listen();
-        }
-            
-
-        this.shadowRoot.append(svg);
-    }
-
-    _renderSVG() {
-        const { width, height } = this;
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+
         svg.setAttribute('width', width);
         svg.setAttribute('height', height);
         svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
         svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         svg.setAttribute('part', 'svg');
 
-        if(this.grid) this._renderGrid(svg, { size: this.gridSize });
+        if(grid) this._renderGrid(svg, { size: gridSize });
 
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', this.d);
-        path.setAttribute('class', 'curve');
+        const dragHandler = new DragHandler(svg, { gridSize, snap, snapDistance });
 
-        svg.append(path);
-
-        return svg;
+        dragHandler.listen();
+        
+        return {svg, dragHandler};
     }
     _renderGrid(svg, params = {}){
 
@@ -159,81 +115,22 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
 
         svg.append(grid);
     }
-    _renderGuideLine(params = {}){
-        const {
-            x1 = 0,
-            y1 = 0,
-            x2 = 0,
-            y2 = 0,
-            className = '',
-            dataset = {}
-        } = params;
 
-        const classes = className ? className.trim().split(' ') : [];
+    _renderShapes(d){
 
-        const guideline = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        guideline.classList.add('guide-line', ...classes);
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.classList.add('shapes');
+        
+        const shapes = getShapesFromPathData(d);
 
-        Object.assign(guideline.dataset, dataset);
+        for(const [id, shape] of shapes){
 
-        guideline.setAttribute('x1', x1);
-        guideline.setAttribute('y1', y1);
-        guideline.setAttribute('x2', x2);
-        guideline.setAttribute('y2', y2);
-
-        return guideline;
-    }
-    _renderPoint(params = {}){
-
-        const {
-            x = 0,
-            y = 0,
-            className = '',
-            dataset = {}
-        } = params;
-
-        const classes = className ? className.trim().split(' ') : [];
-
-        const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        point.classList.add('point', ...classes);
-
-        Object.assign(point.dataset, dataset);
-
-        point.setAttribute('cx', x);
-        point.setAttribute('cy', y);
-
-        return point;
-    }
-
-    _updatePath(){
-        const path = this.shadowRoot.querySelector('svg > path.curve');
-
-        if(path && this.#curvePoints){
-            const { start, end, startControl, endControl } = this.#curvePoints;
-
-            path.setAttribute('d', `M${start.x} ${start.y} C ${startControl.x} ${startControl.y}, ${endControl.x} ${endControl.y}, ${end.x} ${end.y}`);
-
-            const startControlLine = this.shadowRoot.querySelector('svg > line.start-control');
-            const endControlLine = this.shadowRoot.querySelector('svg > line.end-control');
-
-            if(startControlLine) {
-                startControlLine.setAttribute('x1', start.x);
-                startControlLine.setAttribute('y1', start.y);
-                startControlLine.setAttribute('x2', startControl.x);
-                startControlLine.setAttribute('y2', startControl.y);
-            }
-
-            if(endControlLine) {
-                endControlLine.setAttribute('x1', end.x);
-                endControlLine.setAttribute('y1', end.y);
-                endControlLine.setAttribute('x2', endControl.x);
-                endControlLine.setAttribute('y2', endControl.y);
-            }
+            g.append(shape.render());
         }
-    }
 
-    _onPointerDown(e){
-        console.log(e.target);
+        g.dataset.length = shapes.length;
+
+        return { shapes, element: g };
     }
 }
 

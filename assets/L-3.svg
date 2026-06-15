@@ -1,0 +1,10 @@
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <!-- M [Inicio] L [Punto 1] [Punto 2] [Punto 3 (6 params)] -->
+    <path d="M 10 190 L 70 10, 130 190, 190 10" fill="none" stroke="blue" stroke-width="4" />
+
+    <!-- Puntos de anclaje (Rojos) -->
+    <circle cx="10" cy="190" r="5" fill="red" />
+    <circle cx="70" cy="10" r="5" fill="red" />
+    <circle cx="130" cy="190" r="5" fill="red" />
+    <circle cx="190" cy="10" r="5" fill="red" />
+</svg>

@@ -1,4 +1,3 @@
-import PathCommandParser from "./PathCommandParser.js";
 import { ComponentStyleSheets } from "./StyleSystem.js";
 
 export class SVGBezierCurveBase extends HTMLElement {
@@ -7,12 +6,12 @@ export class SVGBezierCurveBase extends HTMLElement {
     static DEFAULT_TAG_NAME = 'svg-bezier-curve';
 
     static defaults = {
-        width: 100,
-        height: 100,
+        width: 200,
+        height: 200,
         grid: true,
         gridSize: 20,
-        snap: true,
-        snapDistance: 4,
+        snap: false,
+        snapDistance: 5,
         d: 'M10 90 C 10 10, 90 90, 90 10'
     };
     
@@ -44,37 +43,6 @@ export class SVGBezierCurveBase extends HTMLElement {
             console.warn(`Custom element with tag name "${tagName}" is already defined.`);
         }
     };
-
-
-    static getPoints(curve){
-        
-        const [M, C] = PathCommandParser.parse(curve);
-
-        if(!M || !C) throw new Error('Invalid curve format: "start" point or "control" points are missing or duplicated.');
-
-        if(M.command !== 'M' && M.command !== 'm') throw new Error(`Invalid curve format: "${M.command}" start point command is not "M" or "m".`);
-        if(C.command !== 'C' && C.command !== 'c') throw new Error(`Invalid curve format: "${C.command}" end point or "control" points command is not "C" or "c".`);
-        
-        if(M.points.length < 1) throw new Error('Invalid curve format: "start" point has other than one point.');
-        if(C.points.length < 3) throw new Error('Invalid curve format: "end" point or "control" points have other than three points.');
-
-        let start = {...M.points[0]};
-        let startControl = {...C.points[0]};
-        let endControl = {...C.points[1]};
-        let end = {...C.points[2]};
-
-        if(C.command === 'c'){
-            startControl.x += start.x;
-            startControl.y += start.y;
-            endControl.x += start.x;
-            endControl.y += start.y;
-            end.x += start.x;
-            end.y += start.y;
-        }
-
-        return { start, startControl, endControl, end };
-    }
-
 
     //MARK: set / get string
     _setStringAttribute(name, value, opt = {}) {

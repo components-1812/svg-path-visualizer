@@ -1,0 +1,52 @@
+<svg width="200" height="200">
+    <path 
+        d="M 10 100 Q 10 10, 100 10 T 190 100"
+        fill="none"
+        stroke="blue"
+        stroke-width="4"
+
+    />
+
+    <line
+        x1="10"
+        y1="10"
+        x2="100"
+        y2="10"
+        stroke="currentColor"
+        stroke-dasharray="4"
+    />
+    <line
+        x1="10"
+        y1="10"
+        x2="10"
+        y2="100"
+        stroke="currentColor"
+        stroke-dasharray="4"
+    />
+
+    <line
+        x1="10"
+        y1="10"
+        x2="190"
+        y2="10"
+        stroke="currentColor"
+        stroke-dasharray="4"
+    />
+    <line
+        x1="190"
+        y1="10"
+        x2="190"
+        y2="100"
+        stroke="currentColor"
+        stroke-dasharray="4"
+    />
+
+    <circle class="control" cx="10" cy="10" r="5" fill="yellow" />
+    <circle class="anchor" cx="100" cy="10" r="5" fill="gray" />
+    <circle class="control-mirror" cx="190" cy="10" r="5" fill="lightgray" />
+
+    <circle class="start"  cx="10" cy="100" r="5" fill="red" />
+    <circle class="end" cx="190" cy="100" r="5" fill="red" />
+
+
+</svg>
