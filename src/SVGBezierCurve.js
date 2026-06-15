@@ -40,28 +40,30 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
 
         this.addEventListener('over-element', (e) => {
 
-            const { element, x, y, offsetX, offsetY } = e.detail;
+            const { element, svg, client, offset } = e.detail;
 
-            this._updateTooltip({show: true, x: offsetX, y: offsetY, content: {x, y}});
+            this._updateTooltip({show: true, position: offset, content: svg});
         });
 
         this.addEventListener('out-element', (e) => {
+
+            console.log('out-element');
 
             this._updateTooltip({ show: false });
         });
 
         this.addEventListener('dragging-element', (e) => {
 
-            const { element, x, y, offsetX, offsetY } = e.detail;
+            const { element, svg, client, offset } = e.detail;
 
             const id = element.dataset.shapeId;
             const shape = this.shapes.get(id);
 
             const index = Number(element.dataset.pointIndex);
 
-            shape.updatePoint({ index, x, y });
+            shape.updatePoint({ index, x: svg.x, y: svg.y });
 
-            this._updateTooltip({show: true, x: offsetX, y: offsetY, content: {x, y}});
+            this._updateTooltip({show: true, position: offset, content: svg});
         });
 
         this.shadowRoot.append(this.#svg, this.#tooltip);
@@ -168,20 +170,20 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
 
         const {
             show = true,
-            x,
-            y,
+            position = {x: 0, y: 0},
             content = {}
         } = params;
 
         this.#tooltip.style.display = show ? '' : 'none';
         
-        if(show && x && y){
-            this.#tooltip.style.transform = `translate(${x}px, ${y}px)`;
+        if(show && (position.x || position.y)){
+            
+            this.#tooltip.style.transform = `translate(${position.x}px, ${position.y}px)`;
 
-            const {x:X = 0, y:Y = 0} = content;
+            const {x = 0, y = 0} = content;
 
-            this.#tooltip.querySelector('.x').textContent = parseFloat((X).toFixed(2));
-            this.#tooltip.querySelector('.y').textContent = parseFloat((Y).toFixed(2));
+            this.#tooltip.querySelector('.x').textContent = parseFloat((x).toFixed(2));
+            this.#tooltip.querySelector('.y').textContent = parseFloat((y).toFixed(2));
         }
     }
 }

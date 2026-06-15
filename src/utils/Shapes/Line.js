@@ -53,14 +53,13 @@ export class Line {
 
     render(){
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.classList.add('bezier-curve');
         g.dataset.type = this.type;
         g.dataset.id = this.id;
 
         //DRAW THE CURVE
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', this.getD());
-        path.classList.add('curve');
+        path.classList.add('shape', 'line');
 
         const points = [];
 

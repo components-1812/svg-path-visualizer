@@ -21,6 +21,8 @@ export class DragHandler {
     #svgBoundingRect = null;
     #svgPoint = null;
 
+    #dragging = false;
+
     constructor(svg, options = {}){
 
         const config = Object.assign({}, DragHandler.defaults, options);
@@ -81,45 +83,39 @@ export class DragHandler {
             const { x, y } = this._getCoordsByElement(e.target);
 
             if(x && y){
-                const { x: clientX, y: clientY } = this.toClientCoords({ x, y });
-                const { x: offsetX, y: offsetY } = this.toOffsetCoords({ x: clientX, y: clientY });
+                const client = this.toClientCoords({ x, y });
+                const offset = this.toOffsetCoords(client);
 
                 this.#svg.dispatchEvent(new CustomEvent('over-element', {
                     bubbles: true,
                     composed: true,
                     detail: {
                         element: e.target,
-                        x,
-                        y,
-                        clientX,
-                        clientY,
-                        offsetX,
-                        offsetY
+                        svg: { x, y },
+                        client,
+                        offset
                     }
                 }));
             }
         }
     }
     _pointerOut(e){
-        if(this.#enabled && this.targets.some(selector => e.target.matches(selector))) {
+        if(this.#enabled && !this.#dragging && this.targets.some(selector => e.target.matches(selector))) {
             e.preventDefault();
             const { x, y } = this._getCoordsByElement(e.target);
 
             if(x && y){
-                const { x: clientX, y: clientY } = this.toClientCoords({ x, y });
-                const { x: offsetX, y: offsetY } = this.toOffsetCoords({ x: clientX, y: clientY });
+                const client = this.toClientCoords({ x, y });
+                const offset = this.toOffsetCoords(client);
 
                 this.#svg.dispatchEvent(new CustomEvent('out-element', {
                     bubbles: true,
                     composed: true,
                     detail: {
                         element: e.target,
-                        x,
-                        y,
-                        clientX,
-                        clientY,
-                        offsetX,
-                        offsetY
+                        svg: { x, y },
+                        client,
+                        offset
                     }
                 }));
             }
@@ -130,7 +126,8 @@ export class DragHandler {
         if(this.#enabled && this.targets.some(selector => e.target.matches(selector))) {
 
             e.preventDefault();
-                
+
+            this.#dragging = true;
             this.#draggedElement = e.target;
             this.#draggedElement.setPointerCapture(e.pointerId);
 
@@ -165,20 +162,17 @@ export class DragHandler {
                 if (Math.abs(cy - gy) <= this.snapDistance) cy = gy;
             }
 
-            const { x: clientX, y: clientY } = this.toClientCoords({ x: cx, y: cy });
-            const { x: offsetX, y: offsetY } = this.toOffsetCoords({ x: clientX, y: clientY });
+            const client = this.toClientCoords({ x: cx, y: cy });
+            const offset = this.toOffsetCoords(client);
 
             this.#svg.dispatchEvent(new CustomEvent('dragging-element', {
                 bubbles: true,
                 composed: true,
                 detail: {
                     element: this.#draggedElement,
-                    x: cx,
-                    y: cy,
-                    clientX,
-                    clientY,
-                    offsetX,
-                    offsetY
+                    svg: { x: cx, y: cy },
+                    client,
+                    offset
                 }
             }));
         }
@@ -192,6 +186,8 @@ export class DragHandler {
 
             this.#svgScreenCTM = null;
             this.#svgBoundingRect = null;
+
+            this.#dragging = false;
         }
     }
 

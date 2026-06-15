@@ -1,48 +1,65 @@
+/**
+ * 
+ */
 :host {
     position: relative;
     display: inline-block;
     width: 100%;
     height: 100%;
 
+    --svg-path-visualizer-point-size: 6;
+    --svg-path-visualizer-point-fill: white;
+    --svg-path-visualizer-point-start-fill: #ef4444;   
+    --svg-path-visualizer-point-end-fill: #22c55e;     
+    --svg-path-visualizer-point-anchor-fill: #b9b9b9;  
+    --svg-path-visualizer-point-control-fill: #f59e0b; 
     
+    --svg-path-visualizer-guide-stroke: #94a3b8;
+    --svg-path-visualizer-guide-stroke-width: 2;
+    --svg-path-visualizer-guide-stroke-dasharray: 5;
+
+    --svg-path-visualizer-grid-stroke: #2e2e2e;
+    --svg-path-visualizer-grid-stroke-width: 1;
+    --svg-path-visualizer-grid-stroke-dasharray: none;
+
+    --svg-path-visualizer-shape-stroke: #0076bb;
+    --svg-path-visualizer-shape-stroke-width: 4;
+    --svg-path-visualizer-shape-stroke-dasharray: none;
 }
 :host svg {
     display: block;
     width: 100%;
     height: 100%;
 
-    path.curve {
-        stroke: blue;
-        stroke-width: 2;
+
+    path.shape {
         fill: none;
+        stroke: var(--svg-path-visualizer-shape-stroke);
+        stroke-width: var(--svg-path-visualizer-shape-stroke-width);
+        stroke-dasharray: var(--svg-path-visualizer-shape-stroke-dasharray);
     }
     line.guide {
-        stroke: #036437;
-        stroke-width: 1;
-        stroke-dasharray: 4 4;
-    }
-    
-    .grid-pattern {
         fill: none;
-        stroke: #062113;
-        stroke-width: 1;
+        stroke: var(--svg-path-visualizer-guide-stroke);
+        stroke-width: var(--svg-path-visualizer-guide-stroke-width);
+        stroke-dasharray: var(--svg-path-visualizer-guide-stroke-dasharray);
     }
     .point {
-        r: 5;
+        r: var(--svg-path-visualizer-point-size);
         stroke: none;
-        fill: white;
+        fill: var(--svg-path-visualizer-point-fill);
 
         &.anchor-point {
-            fill: #5e5e5e;
+            fill: var(--svg-path-visualizer-point-anchor-fill);
         }
         &.start-point {
-            fill: #17ff00;
+            fill: var(--svg-path-visualizer-point-start-fill);
         }
         &.end-point {
-            fill: #ff0000;
+            fill: var(--svg-path-visualizer-point-end-fill);
         }
         &.control-point {
-            fill: #ffcc00;
+            fill: var(--svg-path-visualizer-point-control-fill);
         }
 
         &.draggable {
@@ -53,18 +70,32 @@
         }
 
     } 
+    
+    .grid-pattern {
+        fill: none;
+        stroke: var(--svg-path-visualizer-grid-stroke);
+        stroke-width: var(--svg-path-visualizer-grid-stroke-width);
+        stroke-dasharray: var(--svg-path-visualizer-grid-stroke-dasharray);
+    }
 }
 :host .tooltip {
     position: absolute;
     top: 0;
     left: 0;
-    background-color: #5e5e5e;
-    width: fit-content;
-    color: white;
-    padding: 0.25em;
-    border-radius: 0.2em;
-    font-size: 12px;
-    pointer-events: none;
 
-    translate: -50% -120%;
+    background: rgba(20, 20, 20, 0.95);
+    color: white;
+
+    padding: 4px 8px;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-family: monospace;
+
+    border: 1px solid #ffffff1a;
+
+    pointer-events: none;
+    translate: -50% calc(-100% - 15px);
+
+    white-space: nowrap;
 }
