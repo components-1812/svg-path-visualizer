@@ -17,6 +17,9 @@ export class DragHandler {
     #abortController = null;
     #viewBox = null;
 
+    #svgScreenCTM = null;
+    #svgBoundingRect = null;
+    #svgPoint = null;
 
     constructor(svg, options = {}){
 
@@ -24,6 +27,7 @@ export class DragHandler {
  
         this.#svg = svg;
         this.#viewBox = svg.viewBox.baseVal;
+        this.#svgPoint = svg.createSVGPoint();
 
         this.#enabled = config.enabled;
         this.targets = config.targets;
@@ -46,6 +50,9 @@ export class DragHandler {
         this.#abortController = new AbortController();
         const signal = this.#abortController.signal;
 
+        this.#svg.addEventListener('pointerover', (e) => this._pointerOver(e), { signal });
+        this.#svg.addEventListener('pointerout', (e) => this._pointerOut(e), { signal });
+
         this.#svg.addEventListener('pointerdown', (e) => this._startDrag(e), { signal });
         this.#svg.addEventListener('pointermove', (e) => this._dragging(e), { signal });
         this.#svg.addEventListener('pointerup', (e) => this._endDrag(e), { signal });
@@ -67,7 +74,57 @@ export class DragHandler {
         this.#draggedElement = null;
     }
 
+    _pointerOver(e){
+        if(this.#enabled && this.targets.some(selector => e.target.matches(selector))) {
+            e.preventDefault();
+            
+            const { x, y } = this._getCoordsByElement(e.target);
 
+            if(x && y){
+                const { x: clientX, y: clientY } = this.toClientCoords({ x, y });
+                const { x: offsetX, y: offsetY } = this.toOffsetCoords({ x: clientX, y: clientY });
+
+                this.#svg.dispatchEvent(new CustomEvent('over-element', {
+                    bubbles: true,
+                    composed: true,
+                    detail: {
+                        element: e.target,
+                        x,
+                        y,
+                        clientX,
+                        clientY,
+                        offsetX,
+                        offsetY
+                    }
+                }));
+            }
+        }
+    }
+    _pointerOut(e){
+        if(this.#enabled && this.targets.some(selector => e.target.matches(selector))) {
+            e.preventDefault();
+            const { x, y } = this._getCoordsByElement(e.target);
+
+            if(x && y){
+                const { x: clientX, y: clientY } = this.toClientCoords({ x, y });
+                const { x: offsetX, y: offsetY } = this.toOffsetCoords({ x: clientX, y: clientY });
+
+                this.#svg.dispatchEvent(new CustomEvent('out-element', {
+                    bubbles: true,
+                    composed: true,
+                    detail: {
+                        element: e.target,
+                        x,
+                        y,
+                        clientX,
+                        clientY,
+                        offsetX,
+                        offsetY
+                    }
+                }));
+            }
+        }
+    }
     _startDrag(e){
 
         if(this.#enabled && this.targets.some(selector => e.target.matches(selector))) {
@@ -76,6 +133,9 @@ export class DragHandler {
                 
             this.#draggedElement = e.target;
             this.#draggedElement.setPointerCapture(e.pointerId);
+
+            this.#svgScreenCTM = this.#svg.getScreenCTM();
+            this.#svgBoundingRect = this.#svg.getBoundingClientRect();
         }
     }
     _dragging(e){
@@ -105,6 +165,9 @@ export class DragHandler {
                 if (Math.abs(cy - gy) <= this.snapDistance) cy = gy;
             }
 
+            const { x: clientX, y: clientY } = this.toClientCoords({ x: cx, y: cy });
+            const { x: offsetX, y: offsetY } = this.toOffsetCoords({ x: clientX, y: clientY });
+
             this.#svg.dispatchEvent(new CustomEvent('dragging-element', {
                 bubbles: true,
                 composed: true,
@@ -112,6 +175,10 @@ export class DragHandler {
                     element: this.#draggedElement,
                     x: cx,
                     y: cy,
+                    clientX,
+                    clientY,
+                    offsetX,
+                    offsetY
                 }
             }));
         }
@@ -122,24 +189,82 @@ export class DragHandler {
 
             this.#draggedElement.releasePointerCapture(e.pointerId);
             this.#draggedElement = null;
+
+            this.#svgScreenCTM = null;
+            this.#svgBoundingRect = null;
         }
+    }
+
+    _getCoordsByElement(element) {
+
+        let x, y;
+
+        switch(true){
+            case element instanceof SVGCircleElement:
+            case element instanceof SVGEllipseElement: {
+                x = element.cx.baseVal.value;
+                y = element.cy.baseVal.value;
+                break;
+            }
+            case element instanceof SVGLineElement: {
+                x = element.x1.baseVal.value;
+                y = element.y1.baseVal.value;
+                break;
+            }
+            default:{
+                x = element.x?.baseVal.value;
+                y = element.y?.baseVal.value;    
+            }
+        }
+
+        return { x, y };
     }
 
 
     toSVGCoords(params = {}) {
 
+        this.#svgScreenCTM ??= this.#svg.getScreenCTM();//Fallback to screen coordinates if no transform matrix is set
+
         const {x = 0, y = 0} = params;
 
-        const point = this.#svg.createSVGPoint();
+        const point = this.#svgPoint ?? this.#svg.createSVGPoint();
         point.x = x;
         point.y = y;
 
-        const transformedPoint = point.matrixTransform(this.#svg.getScreenCTM().inverse());
+        const transformedPoint = point.matrixTransform(this.#svgScreenCTM.inverse());
 
         return { 
             x: Math.round(transformedPoint.x), 
             y: Math.round(transformedPoint.y) 
         };
+    }
+
+    toClientCoords(params = {}) {
+
+        this.#svgScreenCTM ??= this.#svg.getScreenCTM();//Fallback to screen coordinates if no transform matrix is set
+
+        const { x = 0, y = 0 } = params;
+
+        const point = this.#svgPoint ?? this.#svg.createSVGPoint();
+        point.x = x;
+        point.y = y;
+        
+        const transformedPoint = point.matrixTransform(this.#svgScreenCTM);
+
+        return { 
+            x: transformedPoint.x, 
+            y: transformedPoint.y 
+        };
+    }
+
+    toOffsetCoords(params = {}){
+
+        this.#svgBoundingRect ??= this.#svg.getBoundingClientRect();
+        
+        const {x = 0, y = 0} = params;
+        const { left, top } = this.#svgBoundingRect;
+        
+        return { x: x - left, y: y - top };
     }
 }
 

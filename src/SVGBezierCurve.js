@@ -8,6 +8,7 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
 
     #dragHandler = null;
     #svg = null;
+    #tooltip = null;
 
     //MARK: constructor
     constructor(){
@@ -29,14 +30,29 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
         this.#svg = svg;
         this.#dragHandler = dragHandler;
 
+        const tooltip = this._renderTooltip();
+        this.#tooltip = tooltip;
+
         const { shapes, element } = this._renderShapes(this.getAttribute('d'));
 
         this.#svg.append(element);
         this.shapes = shapes;
 
+        this.addEventListener('over-element', (e) => {
+
+            const { element, x, y, offsetX, offsetY } = e.detail;
+
+            this._updateTooltip({show: true, x: offsetX, y: offsetY, content: {x, y}});
+        });
+
+        this.addEventListener('out-element', (e) => {
+
+            this._updateTooltip({ show: false });
+        });
+
         this.addEventListener('dragging-element', (e) => {
 
-            const { element, x, y } = e.detail;
+            const { element, x, y, offsetX, offsetY } = e.detail;
 
             const id = element.dataset.shapeId;
             const shape = this.shapes.get(id);
@@ -44,9 +60,11 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
             const index = Number(element.dataset.pointIndex);
 
             shape.updatePoint({ index, x, y });
+
+            this._updateTooltip({show: true, x: offsetX, y: offsetY, content: {x, y}});
         });
 
-        this.shadowRoot.append(this.#svg);
+        this.shadowRoot.append(this.#svg, this.#tooltip);
 
         this.setAttribute('ready', '');
         this.dispatchEvent(new CustomEvent('ready', { bubbles: true, composed: true }));
@@ -131,6 +149,40 @@ export class SVGBezierCurve extends SVGBezierCurveBase {
         g.dataset.length = shapes.length;
 
         return { shapes, element: g };
+    }
+
+    _renderTooltip(){
+        const div = document.createElement('div');
+        div.classList.add('tooltip');
+
+        div.innerHTML = `
+            <div class="point">
+                <span class="x">0</span>, <span class="y">0</span>
+            </div>
+        `;
+
+        div.style.display = 'none';
+        return div;
+    }
+    _updateTooltip(params = {}){
+
+        const {
+            show = true,
+            x,
+            y,
+            content = {}
+        } = params;
+
+        this.#tooltip.style.display = show ? '' : 'none';
+        
+        if(show && x && y){
+            this.#tooltip.style.transform = `translate(${x}px, ${y}px)`;
+
+            const {x:X = 0, y:Y = 0} = content;
+
+            this.#tooltip.querySelector('.x').textContent = parseFloat((X).toFixed(2));
+            this.#tooltip.querySelector('.y').textContent = parseFloat((Y).toFixed(2));
+        }
     }
 }
 

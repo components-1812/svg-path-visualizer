@@ -10,7 +10,7 @@ export class SVGBezierCurveBase extends HTMLElement {
         height: 200,
         grid: true,
         gridSize: 20,
-        snap: false,
+        snap: true,
         snapDistance: 5,
         d: 'M10 90 C 10 10, 90 90, 90 10'
     };
